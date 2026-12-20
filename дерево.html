@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="ru">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+window.SUPABASE_URL = 'ВСТАВЬ_СЮДА_URL_SUPABASE';
+window.SUPABASE_ANON_KEY = 'ВСТАВЬ_СЮДА_ANON_KEY_SUPABASE';
+window.SB = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+</script>
+
+<style>
+  .edit-secret{
+    position:fixed;
+    right:10px;
+    bottom:10px;
+    z-index:9999;
+    opacity:.08;
+    background:#111;
+    color:#fff;
+    padding:10px 14px;
+    border-radius:12px;
+    font-size:13px;
+  }
+  .edit-secret:hover{opacity:1}
+  .edit-panel{
+    position:fixed;
+    right:14px;
+    bottom:60px;
+    z-index:9999;
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:14px;
+    box-shadow:0 20px 50px rgba(0,0,0,.18);
+    display:grid;
+    gap:8px;
+    width:260px;
+  }
+  .edit-panel[hidden]{display:none}
+  .edit-panel input{
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:9px;
+    width:100%;
+  }
+  .edit-panel button,
+  .edit-mini{
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:8px 10px;
+    background:#fff;
+    font-weight:700;
+  }
+  .edit-mini{
+    margin-top:8px;
+    font-size:12px;
+  }
+</style>
+
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Семейное древо Шугуровых — девять семейных веток с 1724 года</title>
+<meta name="description" content="Семейное древо Алевтины и Надежды Шугуровых: отдельное дерево для каждой ветки рода — Шалабай с 1724 года, Кондратенко, Шведенко, Слипченко, Фомины, Кулай, Шугуровы, Матвеевы и Дуплинские.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;700&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#ffffff;--panel:#ffffff;--line:#4f5d4c;--ink:#1d2a21;--muted:#6b665b;
+    --sage:#7a6638;--sage-ink:#ffffff;--sage-tint:#f6efdc;--chip:#faf8f2;--wire:#b9b29c;--gold:#86724a;--gold-soft:#dcc88f;
+    --f:#c98aa0;--m:#7d9bbd;
+    --serif:"Noto Serif",Georgia,"Times New Roman",serif;
+    --sans:"Open Sans","Segoe UI",system-ui,sans-serif;
+    --ease:cubic-bezier(.22,.8,.24,1);
+  }
+  *{box-sizing:border-box;margin:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);font-family:var(--sans);color:var(--ink);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+  button,input{font:inherit;color:inherit}
+  button{background:none;border:0;cursor:pointer;padding:0}
+  :focus-visible{outline:2px solid var(--sage);outline-offset:2px;border-radius:8px}
+  .wrap{width:min(1180px,100% - 48px);margin-inline:auto}
+  .wide{width:min(1560px,100% - 48px);margin-inline:auto}
+  a{color:inherit}
+  .top-in{display:flex;justify-content:space-between;align-items:flex-start;gap:14px 32px;flex-wrap:wrap;padding:30px 0 28px}
+  .brandbox{flex:1 1 300px;min-width:0}
+  .totals{font-size:17px;color:var(--muted);padding-top:24px}
+  .tabs{position:sticky;top:0;z-index:30;background:#fff;border-top:1px solid var(--line);border-bottom:1.5px solid var(--line);box-shadow:0 16px 26px -20px rgba(45,58,45,.4)}
+  .tabs-in{display:flex;gap:6px;overflow-x:auto;padding:12px 0;scrollbar-width:none}
+  .tabs-in::-webkit-scrollbar{display:none}
+  .tabs a{flex:none;padding:11px 16px;border:1px solid transparent;border-radius:10px;color:var(--muted);text-decoration:none;font-size:17px;white-space:nowrap;transition:color .2s,border-color .2s}
+  .tabs a:hover{color:var(--ink)}
+  .tabs a[aria-current="true"]{border-color:var(--gold-soft);color:var(--sage)}
+  .hero{border:1px solid var(--gold);border-radius:24px;padding:clamp(30px,6vw,76px) clamp(22px,5vw,58px);display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:28px;align-items:center;margin-top:44px}
+  .hero h1{font-family:var(--serif);font-weight:700;color:var(--gold);font-size:clamp(32px,4.5vw,50px);line-height:1.04;letter-spacing:-.01em;margin-top:22px}
+  .hero p{color:var(--muted);font-size:17px;line-height:1.5;margin-top:20px;max-width:46ch}
+  .btn{display:inline-block;margin-top:24px;border:1px solid var(--line);border-radius:12px;padding:15px 26px;font-weight:700;font-size:17px;color:var(--ink);text-decoration:none;background:#fff;transition:background-color .2s,border-color .2s}
+  .btn:hover{background:var(--sage-tint);border-color:var(--sage)}
+  .art{width:100%;max-width:300px;justify-self:center;display:block}
+  .art path{fill:none;stroke:var(--gold-soft);stroke-linecap:round;stroke-dasharray:1;animation:draw 1.5s var(--ease) both}
+  .art circle.dot{fill:var(--gold-soft);animation:pop .6s var(--ease) 1.5s both}
+  @keyframes draw{from{stroke-dashoffset:1}}
+  @keyframes pop{from{opacity:0}}
+  .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;border-top:1.5px solid var(--line);border-bottom:1.5px solid var(--line);margin-top:36px;padding:32px 0;text-align:center}
+  .nums b{display:block;font-family:var(--serif);font-weight:400;font-size:clamp(34px,4.6vw,50px);color:var(--gold);line-height:1}
+  .nums span{display:block;color:var(--muted);font-size:17px;margin-top:6px}
+  .sec{padding-top:64px;scroll-margin-top:30px}
+  .sec-h{font-family:var(--serif);font-weight:700;color:var(--gold);font-size:clamp(32px,4.3vw,48px);line-height:1.05;letter-spacing:-.01em;margin-top:22px}
+  .sec-p{color:var(--muted);font-size:17px;line-height:1.5;margin-top:16px}
+  footer{margin-top:72px;border-top:1.5px solid var(--line);padding:26px 0 40px;color:var(--muted);font-size:14px}
+  footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+  /* sidebar */
+  .brand{font-family:var(--serif);font-weight:700;font-size:clamp(34px,4.6vw,50px);color:var(--gold);letter-spacing:-.01em;line-height:1;text-decoration:none;display:inline-block}
+  .brand-sub{font-size:14px;color:var(--muted);margin-top:10px}
+  .eyebrow{font-size:13.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+  .nav{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:30px}
+  .nav button{width:100%;height:100%;text-align:left;padding:26px 28px;border:1px solid var(--line);border-radius:14px;background:#fff;transition:background-color .25s,border-color .25s,transform .25s var(--ease)}
+  .nav button:hover{background:var(--chip);transform:translateY(-2px)}
+  .nav button[aria-current="true"]{background:var(--sage-tint);border-color:var(--sage)}
+  .nav b{display:block;font-family:var(--serif);font-weight:400;font-size:25px;line-height:1.15;color:var(--gold)}
+  .nav small{display:block;font-size:14px;color:var(--muted);margin-top:6px;line-height:1.35}
+  .feature{margin-top:28px;border:1px solid var(--line);border-radius:22px;padding:30px 34px;scroll-margin-top:92px}
+  .feature h3{font-family:var(--serif);font-weight:700;font-size:28px;line-height:1.15;color:var(--gold);margin-top:10px}
+  .feature p{font-size:16px;line-height:1.55;color:var(--muted);margin-top:10px;max-width:72ch}
+  .feature button{margin-top:16px;font-size:16px;font-weight:700;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px 20px;transition:background-color .2s}
+  .feature button:hover{background:var(--sage-tint)}
+
+  /* main */
+  #title em{font-style:normal;color:var(--ink)}
+  .stats{font-size:16px;color:var(--muted);margin-top:14px}
+  .stage{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;margin-top:16px;align-items:stretch}
+  .search{position:relative;width:min(420px,100%);margin-top:20px}
+  .search input{width:100%;background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:16px}
+  .search input::placeholder{color:var(--muted)}
+  .res{position:absolute;top:calc(100% + 6px);left:0;right:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px;z-index:40;max-height:320px;overflow:auto;box-shadow:0 18px 40px rgba(45,58,45,.18)}
+  .res[hidden]{display:none}
+  .res button{display:block;width:100%;text-align:left;padding:8px 10px;border-radius:8px;font-size:13.5px}
+  .res button:hover,.res button:focus-visible{background:var(--chip)}
+  .res small{color:var(--muted)}
+  .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:24px}
+  .pill{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 15px;font-size:14px;font-weight:600;transition:border-color .2s,background-color .2s}
+  .pill:hover{border-color:var(--sage)}
+  .pill.on{background:var(--sage);color:var(--sage-ink);border-color:var(--sage)}
+  .legend{margin-left:auto;display:flex;gap:14px;font-size:12px;color:var(--muted);align-items:center;flex-wrap:wrap}
+  .legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+  .legend .lnsw{width:18px;height:9px;border-radius:4px;border:1.5px solid var(--sage);background:#fdf8e8}
+
+  .vp{position:relative;overflow:auto;height:clamp(480px,76vh,860px);border:1px solid var(--line);border-radius:16px;cursor:grab;
+      background:radial-gradient(90% 60% at 50% 0%,#fbf7ea 0%,rgba(255,255,255,0) 70%),var(--bg)}
+  .vp.drag{cursor:grabbing;user-select:none}
+  .tree{display:inline-block;min-width:100%;padding:34px 40px 60px;text-align:center}
+  .tree ul{display:flex;justify-content:center;padding:22px 0 0;position:relative;list-style:none}
+  .tree li{flex:none;display:flex;flex-direction:column;align-items:center;position:relative;padding:22px 5px 0;list-style:none}
+  .tree li::before,.tree li::after{content:"";position:absolute;top:0;right:50%;width:50%;height:22px;border-top:1.5px solid var(--wire)}
+  .tree li::after{right:auto;left:50%;border-left:1.5px solid var(--wire)}
+  .tree li:only-child::before,.tree li:only-child::after{display:none}
+  .tree li:only-child{padding-top:0}
+  .tree li:first-child::before,.tree li:last-child::after{border:0 none}
+  .tree li:last-child::before{border-right:1.5px solid var(--wire);border-radius:0 9px 0 0}
+  .tree li:first-child::after{border-radius:9px 0 0 0}
+  .tree ul ul::before{content:"";position:absolute;top:0;left:50%;height:22px;border-left:1.5px solid var(--wire)}
+  .tree>ul{padding-top:0;gap:40px}
+  .tree>ul>li{padding-top:0}
+  .tree>ul>li::before,.tree>ul>li::after{display:none}
+  .node{display:flex;gap:4px;position:relative;padding-bottom:4px}
+  .card{width:128px;padding:9px 8px 10px;border-radius:12px;background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column;gap:2px;text-align:center;position:relative;transition:border-color .2s,transform .2s var(--ease),box-shadow .3s}
+  .card:hover{border-color:var(--sage);transform:translateY(-1px)}
+  .card::before{content:"";position:absolute;top:7px;left:7px;width:6px;height:6px;border-radius:50%;background:var(--m)}
+  .card.f::before{background:var(--f)}
+  .card .nm{font-size:12.5px;line-height:1.2;font-weight:600}
+  .card .sn{font-family:var(--serif);font-size:14px;line-height:1.15}
+  .card .yr{font-size:11px;color:var(--muted);margin-top:2px}
+  .card.sp{width:112px;background:transparent;border-style:dashed;opacity:.85}
+  .card.sp .nm{font-weight:400}
+  .card.line{border-color:var(--sage);background:#fdf8e8;box-shadow:0 0 0 1.5px var(--gold-soft)}
+  .card.sel{background:var(--sage-tint);border-color:var(--sage);border-style:solid;opacity:1}
+  .card.flash{animation:flash 1.4s var(--ease)}
+  @keyframes flash{0%,40%{box-shadow:0 0 0 6px rgba(134,114,74,.45)}100%{box-shadow:0 0 0 0 rgba(134,114,74,0)}}
+  .tog{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);z-index:2;min-width:26px;height:20px;padding:0 7px;border-radius:999px;background:var(--chip);border:1px solid var(--wire);font-size:11px;font-weight:700;color:var(--sage);line-height:18px}
+  .tog:hover{border-color:var(--sage)}
+  .hint{position:sticky;left:0;bottom:0;padding:10px 16px;font-size:11.5px;color:var(--muted);text-align:left;pointer-events:none}
+
+  /* panel */
+  .panel{border:1px solid var(--line);border-radius:16px;overflow:auto;padding:28px 24px;height:clamp(480px,76vh,860px);scroll-margin-top:92px}
+  .panel h2{font-family:var(--serif);font-weight:700;color:var(--gold);font-size:27px;line-height:1.12;letter-spacing:-.01em;margin-top:10px}
+  .panel .maiden{font-size:13px;color:var(--muted);margin-top:6px}
+  .rel{margin-top:14px;padding:10px 12px;border-radius:10px;background:var(--sage-tint);font-size:13px;line-height:1.4;color:var(--ink)}
+  .rel b{color:var(--sage);font-weight:700}
+  .facts{display:grid;gap:12px;margin-top:20px}
+  .fact dt{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .fact dd{margin-top:4px;font-size:14.5px;line-height:1.4}
+  .fact dd span{display:block;font-size:12.5px;color:var(--muted)}
+  .lnks{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .lnk{border:1px solid var(--line);background:#fff;border-radius:10px;padding:5px 11px;font-size:12.5px;text-align:left;transition:border-color .2s}
+  .lnk:hover{border-color:var(--sage)}
+  .lnk.line{border-color:var(--sage);background:#fdf8e8}
+  .none{font-size:13px;color:var(--muted)}
+
+  
+  @media (max-width:1100px){.stage{grid-template-columns:minmax(0,1fr) 300px}.legend{display:none}}
+  @media (max-width:860px){
+    .wrap,.wide{width:calc(100% - 28px)}
+    .top-in{padding:22px 0 20px}
+    .totals{padding-top:0;font-size:15px;width:100%}
+    .search{width:100%}
+    .tabs a{font-size:15px;padding:9px 12px}
+    .hero{grid-template-columns:1fr;margin-top:24px}
+    .art{max-width:210px}
+    .nums span{font-size:13px}
+    .sec{padding-top:44px}
+    .nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .nav button{padding:18px 16px}
+    .nav b{font-size:20px}
+    .feature{padding:22px 20px}
+    .stage{grid-template-columns:1fr}
+    .vp{height:66vh;height:66svh}
+    .panel{height:auto;padding:24px 18px 32px}
+  }
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<button class="edit-secret" id="editSecret" type="button">Режим редактирования</button>
+
+<div class="edit-panel" id="editPanel" hidden>
+  <input id="editEmail" type="email" placeholder="Логин / email Supabase">
+  <input id="editPassword" type="password" placeholder="Пароль">
+  <button id="editLogin" type="button">Войти</button>
+  <button id="editLogout" type="button" hidden>Выйти</button>
+</div>
+
+<header class="top" id="home">
+  <div class="wrap top-in">
+    <div class="brandbox">
+      <a class="brand" href="#home">Семейное древо</a>
+      <div class="brand-sub">Родословная Шугуровых · семейный архив</div>
+      <div class="search">
+        <input id="q" type="search" placeholder="Найти человека по имени" aria-label="Найти человека по имени" autocomplete="off">
+        <div class="res" id="res" hidden></div>
+      </div>
+    </div>
+    <div class="totals" id="total"></div>
+  </div>
+</header>
+<nav class="tabs" aria-label="Разделы сайта">
+  <div class="wrap tabs-in"><a href="#home" aria-current="true">Главная</a><a href="#branches">Семейные ветки</a><a href="#sisters">Алевтина и Надежда</a><a href="#tree-sec">Дерево ветки</a></div>
+</nav>
+<main>
+  <section class="hero wrap">
+    <div>
+      <div class="eyebrow">Семейный архив Шугуровых</div>
+      <h1>Наш род — с&nbsp;1724 года и&nbsp;до наших дней.</h1>
+      <p>Имена, даты и родство нескольких поколений: от Киевской губернии и Полтавщины до Талдыкургана и Кузбасса. Выберите ветку и откройте её дерево.</p>
+      <a class="btn" href="#branches">Открыть семейные ветки →</a>
+    </div>
+    <svg class="art" id="art" viewBox="0 0 300 300" aria-hidden="true"></svg>
+  </section>
+  <div class="nums wrap" id="nums"></div>
+  <section class="sec wrap" id="branches" aria-label="Семейные ветки">
+    <div class="eyebrow">Ветки рода</div>
+    <h2 class="sec-h">Семейные ветки</h2>
+    <p class="sec-p">У каждой ветки своё дерево. Нажмите на фамилию, чтобы открыть его.</p>
+    <ul class="nav" id="nav"></ul>
+    <div class="feature" id="sisters">
+      <div class="eyebrow">Где сходятся ветки</div>
+      <h3>Алевтина и Надежда</h3>
+      <p>Семь веток — Шалабай, Шведенко, Кондратенко, Слипченко, Фомины, Кулай и Шугуровы — ведут к сёстрам Шугуровым, родившимся в 1988 и 1989 годах. Матвеевы и Дуплинские — семья мужа Надежды. Золотой рамкой в деревьях отмечены прямые предки сестёр.</p>
+      <button type="button" id="findA">Показать Алевтину в дереве →</button>
+    </div>
+  </section>
+
+  <section class="sec wide" id="tree-sec" aria-label="Дерево ветки">
+    <div class="eyebrow">Дерево ветки</div>
+    <h2 class="sec-h" id="title">Ветка <em>Шалабай</em></h2>
+    <div class="stats" id="stats"></div>
+    <div class="tools">
+      <button class="pill" type="button" id="bLine">Путь к сёстрам</button>
+      <button class="pill" type="button" id="bAll">Раскрыть всё</button>
+      <button class="pill" type="button" id="bMin">Свернуть</button>
+      <button class="pill" type="button" id="zOut" aria-label="Уменьшить">−</button>
+      <button class="pill" type="button" id="zIn" aria-label="Увеличить">+</button>
+      <button class="pill" type="button" id="addRelative" hidden>Добавить родственника</button>
+      <div class="legend"><span><i class="lnsw"></i>прямые предки сестёр</span><span><i style="background:var(--f)"></i>женщины</span><span><i style="background:var(--m)"></i>мужчины</span><span>пунктир — супруги</span></div>
+    </div>
+    <div class="stage"><div class="vp" id="vp">
+      <div class="tree" id="tree"></div>
+      <div class="hint">Перетаскивайте дерево мышью · нажмите на человека, чтобы открыть карточку · «+» раскрывает потомков</div>
+    </div>
+    <aside class="panel" id="panel" aria-live="polite"></aside>
+    </div>
+  </section>
+
+</main>
+<footer><div class="wrap"><span>Семейное древо · родословная Шугуровых. Данные — из семейного древа на Famiry.</span><a href="#home">Наверх ↑</a></div></footer>
+
+<script>
+/* Данные из GEDCOM (Famiry): id|имя|фамилия|девичья|пол|рождение|место|смерть|место */
+const P=[`
+0|Алевтина Игоревна|Шугурова||F|24 AUG 1988|Прокопьевск
+1|Валентина Валерьевна|Шугурова|Фомина|F|23 APR 1966|Талдыкурган
+2|Надежда Игорьевна|Матвеева|Шугурова|F|15 NOV 1989|Талдыкурган
+3|Захар Владимирович|Матвеев||M|08 APR 2011|Новокузнецк
+4|Макар Владимирович|Матвеев||M|20 JUN 2013|Новокузнецк
+5|Владимир Анатольевич|Матвеев||M|13 MAY 1989|Прокопьевск
+6|Игорь Евгеньевич|Шугуров||M|27 SEP 1966|Талдыкурган
+7|Анастасия (Надежда) Макаровна|Фомина|Кулай|F|04 FEB 1947|Озеро|22 MAY 2017|Прокопьевск
+8|Николай Валерьевич|Фомин||M|04 NOV 1969|Талдыкурган|03 FEB 2005|Талдыкурган
+9|Валерий Николаевич|Фомин||M|18 AUG 1941||21 MAR 2011|Талдыкурган
+10|Макар Кузьмич|Кулай||M|1909|Ровненская область|1958|Озеро
+11|Анна (Ганна) Кузьминична|Кулай|Блихор|F|1910|Ровненская область|1959|Ровненская область
+12|Варвара|Блихор||F|||Y
+13|Анатолий Макарович|Кулай||M|15 JUL 1931||1998
+14|Елена Анатольевна|Кулай||F|22 JAN 1966|Озеро
+15|Наталья Анатольевна|Моргунова|Кулай|F|07 AUG 1964|Озеро
+16|Кузьма Макарович|Кулай||M|1937||1996
+17|Зинаида|Кулай||F|||Y|Тюмень
+18|Екатерина Макаровна|Аникина|Кулай|F|02 OCT 1934|Озеро|SEP 2020|Свободный
+19|Петр Анатольевич|Аникин||M|01 NOV 1968|Свободное
+20|Вера (Варвара) Макаровна|Родина|Кулай|F|14 JAN 1944
+21|Павел Викторович|Кулай||M|22 APR|Чита|05 APR 2019|Чита
+22|Альбина Валерьевна|Кулай||F|07 OCT|Чита
+23|Артур Павлович|Кулай||M|20 DEC 1992|Чита
+24|Кузьма Пылыпович|Кулай||M||Ровненская область|Y|Ровненская область
+25|Николай Михайлович|Фомин||M|17 OCT 1918||27 NOV 1977|Талдыкурган
+26|Михаил|Фомин||M||Крупское|Y|Крупское
+27|Варвара Васильевна|Фомина|Кондратенко|F|16 MAY 1917|Талдыкурган|04 APR 1997|Талдыкурган
+28|Василий Григорьевич|Кондратенко||M|28 AUG 1898|Гавриловка|1963|Талдыкурган
+29|Алла (Алефтина) Павловна|Бокова|Шалабай|F|13 JUN 1946
+30|Василий Рашидович|Боков||M|09 SEP 1974|Прокопьевск
+31|Екатерина Васильевна|Криулькина|Бокова|F|13 OCT 1994|Прокопьевск
+32|Василиса|Криулькина||F||Новокузнецк
+33|Ирина|Бокова|Колесина|F|07 FEB 1974
+34|Вера Васильевна|Борисенко|Кондратенко|F|21 OCT 1922|Казахстан|01 OCT 2004|Казахстан
+35|Владимир Николаевич|Фомин||M|27 FEB 1938|Талдыкурган|16 MAY 1997|Талдыкурган
+36|Александр Владимирович|Фомин||M|31 JAN 1967|Талдыкурган|02 MAY 2004|Талдыкурган
+37|Ольга Владимировна|Фомина||F|31 JAN 1967|Талдыкурган
+38|Людмила Владимировна|Фомина||F|28 OCT 1964
+39|Елена|Кобыльская||F
+40|Артем Игоревич|Шугуров||M
+41|Варвара|Стародубцева|Новицкая|F|27 MAY 1979
+42|Даниил Игоревич|Шугуров||M|09 MAR 2006|Новокузнецк
+43|Евгений Гаврилович|Шугуров||M|05 MAY 1947
+44|Гаврил (Гавриил) Арсентьевич|Шугуров||M|20 MAR 1920||16 MAR 2002
+45|Варвара Яковлевна|Шалабай|Шведенко|F|23 DEC 1924||05 APR 2007|Прокопьевск
+46|Борис Павлович|Борисов||M|04 AUG 1948||29 OCT 2021|Московская область
+47|Александр Борисович|Борисов||M|19 OCT 1972
+48|Александра Александровна|Третьякова|Борисова|F|03 JUL 1994|Талдыкурган
+49|Татьяна|Борисова|Клименко|F|03 JUL 1975|Талдыкурган
+50|Светлана Павловна|Тищенко|Шалабай|F|23 MAR 1952|Талдыкурган
+51|Варвара Ивановна|Анохина|Тищенко|F|22 MAR 1984|Талдыкурган
+52|Антон|Анохин||M
+53|Екатерина Антоновна|Анохина||F|2012|Мельбурн, Австралия
+54|Николай|Тищенко||M|||Y|Талдыкурган
+55|Павел Макарович|Шалабай||M|23 NOV 1924||31 SEP 1988|Талдыкурган
+56|Марфа Федоровна|Шалабай|Шемякина|F|1903|Талдыкурган|1967|Бердск
+57|Василий Макарович|Шалабай||M|1918|с. Кочки, Кочковский р-н, Новосибирская обл.|2001|Талдыкурган
+58|Борис Васильевич|Шалабай||M|1945
+59|Владислав Васильевич|Шалабай||M|1954
+60|Ирина Васильевна|Шалабай||F|1950
+61|Ольга Макаровна|Казанцева|Шалабай/Макарова|F|1922||2008
+62|Ирина|Казанцева||F|1947||Y
+63|Вячеслав Евгеньевич|Казанцев||M|1946
+64|Константин|Казанцев||M|1948
+65|Владислав|Казанцев||M|1954
+66|Леонид Макарович|Шалабай||M|1926|с. Кочки, Кочковский р-н, Новосибирская обл.|2014|Бердск
+67|Наталья Леонидовна|Дотолева|Шалабай|F|1952
+68|Марина|Дотолева||F
+69|Филипп|Дотолев||M|1988
+70|Макар Иванович|Шалабай||M|16 JAN 1892|Балыко-Щучинка, Киевский уезд, Киевская губерния|1949|Талдыкурган
+71|Федор|Шемякин||M|||Y
+72|Яков|Шведенко||M|||Y
+73|Мария Яковлевна|Шведенко||F|1926||2001
+74|Людмила|Шведенко||F|1946
+75|Борис|Шведенко||M|1950||1980
+76|Петр Яковлевич|Шведенко||M|1930||1970
+77|Григорий Яковлевич|Шведенко||M|1910|Талдыкурган, Семипалатинск|FEB 1944
+78|Николай Григорьевич|Шведенко||M
+79|Яков Яковлевич|Шведенко||M|1879|Казахстан|1950|Казахстан
+80|Максим Яковлевич|Шведенко||M
+81|Анна Яковлевна|Лящева|Шведенко|F
+82|Анастасия Яковлевна|Ширина|Шведенко|F
+83|Мария Яковлевна|Разгоняева|Шведенко|F
+84|Наталья Яковлевна|Шведенко||F
+85|Евдокия Яковлевна|Сердюкова|Шведенко|F|28 DEC 1922||01 MAR 2003
+86|Василий Павлович|Сердюков||M|1924|Джезказган|05 MAY 1950|Караганда
+87|Любовь Васильевна|Фидлер|Сердюкова|F|31 AUG 1948|Талдыкурган
+88|Лидия Максимовна|Рыбина|Шведенко|F|NOV 1939
+89|Валентин|Рыбин||M
+90|Игорь Валентинович|Рыбин||M|29 MAR 1966|Талдыкурган
+91|Светлана|Рыбина||F
+92|Марфа Яковлевна|Федоренко-Щеглова|Шведенко|F
+93|Феодосий Кузьминич|Кулай||M
+94|Евдокия Феодосьевна|Трегубова|Кулай|F|1923|Озеро|Y
+95|Игнат Кузьминич|Кулай||M
+96|Афанасий Кузьминич|Кулай||M
+97|Филипп (Пылып) Кузьминич|Кулай||M|1910|Озеро|Y|Озеро
+98|Валентина Федоровна|Трегубова||F|12 JAN 1956||09 FEB 2023
+99|Анатолий Федорович|Кулай||M
+100|Владимир Яковлевич|Гулай||M|25 JUL
+101|Мария Ивановна|Кондратенко|Слипченко|F|14 APR 1899|Талдыкурган|06 APR 1987|Талдыкурган
+102|Петр Васильевич|Кондратенко||M|22 JUN 1928|Талдыкурган|15 AUG 1987|Талдыкурган
+103|Елена Егоровна|Фомина|Пьянкова|F|08 AUG 1938|Белоруссия|12 JUN 2025|Казахстан
+104|Елена Николаевна|Фомина|Змазнева|F|16 MAR 1973
+105|Любовь Александровна|Чечур|Фомина|F|27 SEP 1989|Талдыкурган
+106|Ольга Александровна|Влащенко|Фомина|F|04 JAN 1993|Талдыкурган
+107|Александра Степановна|Ковтун||F|03 NOV 2012
+108|Елизавета Романовна|Фомина||F|25 MAR 2011
+109|Леонид (Алексей) Прохорович|Борисенко||M|03 MAR 1916|Уш-Тобе|23 AUG 1999|Казахстан
+110|Валерий Леонидович|Борисенко||M|1948|Талдыкурган
+111|Екатерина Герасимовна|Кондратенко||F|10 APR 1930|Талдыкурган|17 MAY 2007|Талдыкурган
+112|Любовь Петровна|Конищева|Кондратенко|F|17 FEB 1954|Талдыкурган
+113|Вера Петровна|Шандыбина|Кондратенко|F|04 APR 1958|Талдыкурган
+114|Валерий Александрович|Конищев||M|1952||1997
+115|Анна Валерьевна|Тимофеева|Конищева|F|09 NOV 1979
+116|Екатерина Валерьевна|Дунчева|Конищева|F|03 MAY 1986|Талдыкурган
+117|Валерий Александрович|Шандыбин||M|25 JUN 1955|аул Бактыбай Жолбарысулы|06 JUL 2010
+118|Александр Валерьевич|Шандыбин||M|03 JUL 1978|Талдыкурган
+119|Нина Дмитриевна|Шандыбина|Горленко|F|29 MAY 1978
+120|Павел Александрович|Шандыбин||M|17 AUG 2009
+121|Алексей Александрович|Артамонов||M|31 JAN 1998
+122|Александр Александрович|Артамонов||M|31 JAN 1998
+123|Виктор|Дунчев||M
+124|Дарья Александровна|Шандыбина||F|14 APR 2014
+125|Сергей Валерьевич|Конищев||M|1974
+126|Надежда Афанасьевна|Кулай||F
+127|Семен Афанасьевич|Кулай||M|||Y|Озеро
+128|Владимир Семенович|Кулай||M
+129|Александр Семенович|Кулай||M
+130|Надежда Семеновна|Кулай||F
+131|Михаил Пылыпович|Кулай||M
+132|Алексей Пылыпович|Кулай||M|||Y
+133|Мирон Алексеевич|Артамонов||M|13 JAN 2022
+134|Евгений Александрович|Артамонов||M
+135|Виктория Александровна|Артамонова||F
+136|Татьяна Владимировна|Матвеева|Дуплинская|F|29 AUG 1966|Прокопьевск
+137|Роман Борисович|Фомин||M|10 FEB 1983|Талдыкурган
+138|Екатерина Сергеевна|Фомина|Лыкова|F|21 OCT 1984|Кемеровская область
+139|Арина Романовна|Фомина||F|01 SEP 2016
+140|Валерий Иванович|Влащенко||M|22 NOV 1986
+141|Григорий Валерьевич|Влащенко||M|02 MAR 2023
+142|Степан Владимирович|Ковтун||M|08 DEC 1988
+143|Елена Александровна|Фомина||F|28 JAN 1994|Петрозаводск
+144|Николай Игоревич|Клепча||M|21 SEP 1993|Крым
+145|Кристина Артуровна|Соловьева|Кулай|F
+146|Валерий|Кулай||M
+147|Ольга Кузьминична|Кулай||F|09 FEB 1970|Озеро
+148|Анатолий Кузьмич|Кулай||M|31 OCT 1956|Свердловская область
+149|Мария|Кулай|Адамович|F|06 JAN 1942
+150|Любовь Павловна|Кондратенко||F||Полтавщина|Y|Талдыкурган
+151|Дарья|Фомина||F
+152|Софья Романовна|Фомина||F|29 JAN 2009
+153|Светлана Ивановна|Борисова||F|12 MAR 1951|Новосибирск
+154|Иван Вячеславович|Криулькин||M|05 FEB 1991|Новокузнецк
+155|Сергей Александрович|Третьяков||M|10 FEB 1997
+156|Татьяна Борисовна|Курлыкина||F|18 AUG 1974
+157|Александр Сергеевич|Конищев||M|1992
+158|Геннадий|Тимофеев||M|07 JUN
+159|Илья Геннадьевич|Тимофеев||M|2003
+160|Екатерина Геннадьевна|Тимофеева||F|2005
+161|Максим Геннадьевич|Тимофеев||M|2014
+162|Злата Викторовна|Дунчева||F|30 OCT 2007|Талдыкурган
+163|Вероника Викторовна|Дунчева||F|2011
+164|Шамутдин|||M
+165|Эмир Шамутдинович|||M|2020
+166|Аделина Шамутдиновна|||F|2022
+167|Ольга Валерьевна|Головачева|Шандыбина|F|29 JUN 1984|Талдыкурган
+168|Григорий Григорьевич|Кондратенко||M||Полтавщина|1933|Талдыкурган
+169|Валентина Александровна|Головачева||F|15 FEB 2007|Камень-на-Оби
+170|Владимир Владимирович|Хуснитдинов||M|28 MAY 2016|Камень-на-Оби
+171|Вера Владимировна|Хуснутдинова|Хуснитдинова|F|28 MAY 2016|Камень-на-Оби
+172|Анна Александровна|Головачева||F|05 JUL 2007|Камень-на-Оби
+173|Александр|Шиман||M|18 OCT 1968|Петрозаводск|2016
+174|Анатолий Петрович|Аникин||M|20 MAR 1935||29 JUL 1988|Голубое
+175|Елена Михайловна|Аникина|Коновалова|F|23 JUN 1972
+176|Полина Петровна|Аникина||F|11 AUG 2008|Свободное
+177|Анатолий Петрович|Аникин||M|31 JUL 1996|Свободное
+178|Вадим Сергеевич|Бруцкий||M|09 JUN 1992
+179|Мария|Кулай||F|06 JAN 1942
+180|Борис|Печенкин||M
+181|Александр Афанасьевич|Родин||M|22 APR 1943|Чита|18 MAY 2015|Чита
+182|Галина Александровна|Дуплинская||F|26 APR 1935|Прокопьевск|2012|Прокопьевск
+183|Татьяна|Фомина||F|||Y
+184|Никита Михайлович|Фомин||M||Талдыкурган|Y
+185|Клавдия Михайловна|Ивашинина|Фомина|F||Талдыкурган|Y|Талдыкурган
+186|Ефим|||M|||Y
+187|Кузьма|Блихор||M|||Y
+188|Федор Григорьевич|Кондратенко||M|06 JUN 1896|Казахстан|Y
+189|Мария Никитична|Кондратенко||F|1896|Талдыкурган|Y|Талдыкурган
+190|Алексей Федорович|Кондратенко||M|12 MAR 1919|Талдыкурган|03 NOV 2000|Талдыкурган
+191|Иван Федорович|Кондратенко||M|04 NOV 1914|Талдыкурган|24 FEB 1971|Талдыкурган
+192|Антонина Яковлевна|Кондратенко|Ющенко|F|01 JAN 1923|Казахстан|12 JAN 2011|Казахстан
+193|Зинаида Алексеевна|Левадных|Кондратенко|F|1950
+194|Виктор Алексеевич|Кондратенко||M|||NOV 2014
+195|Любовь Алексеевна|Кондратенко||F|1956
+196|Вера Алексеевна|Кондратенко||F|1958||Y
+197|Николай Алексеевич|Кондратенко||M|1960||Y
+198|Пелагея (Поля) Федотовна|Кондратенко||F|29 JAN 1917||28 AUG 2005|Талдыкурган
+199|Владимир Иванович|Кондратенко||M|1951|Талдыкурган|2001|Талдыкурган
+200|Александр Иванович|Кондратенко||M|12 MAR 1948||15 JUL 1998
+201|Яков Григорьевич|Кондратенко||M|25 OCT 1899|Гавриловка|Y
+202|Надежда Тимофеевна|Кондратенко||F||Талдыкурган|Y
+203|Петр Яковлевич|Кондратенко||M|1922
+204|Евдокия|Кондратенко||F
+205|Владимир Петрович|Кондратенко||M|17 APR 1957|Талдыкурган
+206|Юрий Петрович|Кондратенко||M
+207|Людмила Петровна|Кондратенко||F
+208|Борис Яковлевич|Кондратенко||M|28 SEP 1928|Талдыкурган|Y|Талдыкурган
+209|Николай Борисович|Кондратенко||M
+210|Татьяна Борисовна|Кондратенко||F|13 DEC 1963
+211|Зоя Яковлевна|Кондратенко||F
+212|Аркадий Григорьевич|Кондратенко||M|04 NOV 1914||Y
+213|Александр Аркадьевич|Кондратенко||M|1953|Талдыкурган|Y
+214|Наталья Аркадьевна|Кондратенко||F
+215|Агафья Григорьевна|Гребенюк|Кондратенко|F|1902|Казахстан|1990|Талдыкурган
+216|Александра Григорьевна|Величко|Кондратенко|F|1898|Талдыкурган|Y
+217|Анна (Нюра) Григорьевна|Ющенко|Кондратенко|F|1910||Y
+218|Мария (Маруся) Григорьевна|Кондратенко||F|18 MAR 1904||Y
+219|Ольга Григорьевна|Косова|Кондратенко|F|1917||Y
+220|Рашид|Хаснутдинов||M||Прокопьевск
+221|Алексей Викторович|Фидлер||M|26 MAR 1969|Астана
+222|Владимир Александрович|Фидлер||M|31 JAN 1986|Астана
+223|Арсений|Шугуров||M|||Y
+224|Антонина Григорьевна|Шугурова||F|25 OCT 1926||09 MAY 2003
+225|Анатолий|Матвеев||M||Новосибирск
+226|Григорий|||M
+227|Мария|Фомина||F
+228||Ивашинин||M
+229|Александр|Ивашинин||M||Талдыкурган|Y|Талдыкурган
+230|Анатолий|Ивашинин||M|1938|Талдыкурган|1980|Талдыкурган
+231|Татьяна|Ивашинина||F
+232|Иван Кириллович|Слипченко||M|||1933|Талдыкурган
+233|Михаил Иванович|Слипченко||M|1901|Талдыкурган|1973|Талдыкурган
+234|Павел Михайлович|Слипченко||M|08 JUL 1922|Талдыкурган|Y|Талдыкурган
+235|Лидия Михайловна|Овсянникова|Слипченко|F|12 DEC 1928|Талдыкурган|17 FEB 2018|Талдыкурган
+236|Николай Г.|Овсянников||M||Талдыкурган|Y|Талдыкурган
+237|Николай Николаевич|Овсянников||M
+238|Юрий Николаевич|Овсянников||M|06 FEB 1958|Талдыкурган
+239|Агафья Ивановна|Гончарова|Слипченко|F
+240|Федор|Гончаров||M
+241|Петр Федорович|Гончаров||M|||Y
+242|Виктор Федорович|Гончаров||M
+243|Арина Ивановна|Слипченко||F
+244|Нина|Нарыжная|Слипченко|F||Талдыкурган|Y|Талдыкурган
+245|Анастасия Ивановна|Рыбалкина|Слипченко|F
+246|Федор|Рыбалкин||M
+247|Иван|Рыбалкин||M
+248|Ефим Иванович|Слипченко||M|||Y
+249|Владимир Федорович|Гончаров||M
+250|Сергей Владимирович|Гончаров||M|29 OCT 1965|Талдыкурган
+251|Григорий|Кондратенко||M|||Y
+252|Павел|||M|||Y
+253|Наталья|Шведенко||F|1914||Y
+254|Анна|Шведенко||F|1906||1973
+255|Алексей Юрьевич|Рябов||M|03 MAY 1980|Прокопьевск
+256|Ирина|Рябова|Астахова|F|08 JAN 1980|Прокопьевск
+257|Полина Алексеевна|Рябова||F|08 OCT 2003|Прокопьевск
+258|Николай Владимирович|Дуплинский||M|28 DEC 1958|Прокопьевск|21 JUL 2007|Прокопьевск
+259|Владимир|Дуплинский||M|||Y
+260|Ольга Яковлевна|Дуплинская||F|17 JUL|Прокопьевск
+261|Александр|||M|||Y
+262|Алексей|||M
+263|Анна|Аникина||F
+264|Эльвира Вадимовна|Бруцкая||F|29 NOV 2012|Свободный
+265|Василий|Левадный||M
+266|Галина Юрьевна|Ворошилова|Овсянникова|F|11 FEB 1981|Талдыкурган
+267|Владимир|Нарыжный||M||Талдыкурган|Y|Талдыкурган
+268|Анатолий Владимирович|Нарыжный||M||Талдыкурган
+269|Ирина Владимировна|Нарыжная||F||Талдыкурган
+270|Илья Федорович|Кондратенко||M|02 AUG 1928|Талдыкурган|Y
+271|Иван (Иоанн) Васильевич|Шалабай||M|1868||Y
+272|Ксения|Шалабай||F|1821||Y
+273|Евдратий Михайлович|Величко||M|1895||Y
+274|Федор Петрович|Трегубов||M|11 JAN 1910||Y
+275|Иоанн Григорьевич|Кондратенко||M|22 JUN 1905||1905
+276|Николай Федорович|Трегубов||M
+277|Сергей Федорович|Трегубов||M|1953||1965
+278||||M
+279|Анастасия Николаевна|Трегубова||F|30 OCT 1989
+280||||F
+281|Зоя|Дуплинская||F
+282|Александр|Долматов||M
+283|Надежда|Кошкина|Долматова|F|28 FEB 1959
+284|Оксана Александровна|Чащевая|Кошкина|F|24 APR 1979
+285|Анастасия Александровна|Бегиева|Кошкина|F|04 MAR 1983|Прокопьевск
+286|Николай Алексеевич|Гребенюков||M||Гавриловка
+287|Зоя Александровна|Гребенюкова||F||Гавриловка|Y|Талдыкурган
+288|Нина Александровна|Гребенюкова||F||Талдыкурган
+289|Валентина Александровна|Гребенюкова||F|1940|Талдыкурган
+290|Вера Александровна|Гребенюкова||F||Талдыкурган
+291|Александр|Гребенюков||M|||Y
+292|Олег|Маликов||M|24 OCT 1968|Гавриловка
+293|Галина|Яковенко||F|17 NOV|Талдыкурган
+294|Инна|Маликова|Воловик|F|13 AUG 1966|Талдыкурган
+295|Анна|Маликова||F|04 JUN 1977|Талдыкурган
+296|Олегович|Маликов||M||Талдыкурган
+297|Олегович|Маликов||M||Талдыкурган
+298|Леонид Федорович|Кондратенко||M|1916|Талдыкурган|Y
+299|Зинаида Леонидовна|Кондратенко||F
+300|Ирина Андреевна|Кондратенко / Панкеева|Келлер|F|18 OCT 1953|село Иртыш
+301|Ольга Александровна|Васильева|Кондратенко|F|29 JAN 1973|Талдыкурган
+302|Антон|Васильев||M
+303|Владимир Александрович|Кондратенко||M||Талдыкурган
+304|Анатолий Алексеевич|Кондратенко||M||Талдыкурган|Y
+305|Олег Викторович|Кондратенко||M
+306|Валентина|Гончарова||F
+307|Яна Сергеевна|Гончарова||F|15 JUN 1999|Томск
+308|Елена|Гончарова|Агафьева|F|13 FEB 1977|Томск
+309|Константин Сергеевич|Гончаров||M|03 NOV 2005|Томск
+310|Валентиновна|Рыбина||F
+311|Валентинович|Рыбин||M
+312|Игоревич|Рыбин||M
+313|Наталья|Рыбина|Белова|F|27 APR 1991|рп. Линево
+314|Тимур|Рыбин||M|2010
+315|А. Игоревич|Рыбин||M
+316|Владимир Гаврилович|Шугуров||M|1951||09 DEC 2003
+317|Валентина Гавриловна|Карелина|Шугурова|F|30 JUN 1954
+318|Валентина|Шугурова|Павловская|F|09 JAN 1952|Талдыкурган
+319|Татьяна Владимировна|Бубликова|Шугурова|F|07 JUL|Талдыкурган
+320|Софья (Sofie)|Бубликова||F|07 APR 2001|Карлсруэ
+321|Екатерина|||F
+322|Владимир Геннадьевич|Карелин||M|05 MAR 1950
+323|Елена Владимировна|Карелина||F|05 DEC 1977
+324|Владимир Владимирович|Карелин||M|06 MAR 1976
+325|Ирина|Карелина||F|07 JUL|Омск
+326|Валерий Максимович|Шведенко||M|1946|Талдыкурган
+327|Георгий Валерьевич|Шведенко||M|05 FEB 1967|Талдыкурган|22 AUG 2016|Ачинск
+328|Наталья Валерьевна|Шведенко||F|1971|Талдыкурган|Y|деревня Критово
+329|Любовь Дмитриевна|Шведенко/Хмелевская|Целикова|F|08 OCT 1944|Талдыкурган|20 DEC 2023|Ачинск
+330|Млада Георгиевна|Шведенко||F|09 JUL 1997|Ачинск
+331|Назар Георгиевич|Шведенко||M|14 FEB 2012|Ачинск
+332|Денис Георгиевич|Шведенко||M|18 OCT 1985|Ачинск
+333|Оксана|Шведенко|Синицына|F|03 DEC|Ачинск
+334|Любовь|Шведенко||F
+335|Максим Евгеньевич|Торчанский||M|17 APR 1990|Назарово
+336|Виктория Максимовна|Торчанская||F|26 FEB 2021|Ачинск
+337|Константин Владимирович|Карелин||M
+338|Вера|Косова||F
+339|Наталья|Косова||F
+340|Валера|||M
+341||||M
+343|Камилла Денисовна|Каменева|Шведенко|F|04 JUL 2005|Ачинск
+344|Олег Денисович|Шведенко||M|27 DEC 2007|Ачинск
+345|Юлия Денисовна|Шведенко||F|10 FEB 2010|Ачинск
+346||Слипченко||F
+347|Клавдия Марковна|Слипченко||F|1903|Гавриловка|Y|Гавриловка
+348|Мария Кузьминична|Кулай||F
+349|Оньиса Кузьминична|Кулай||F
+350|Александр Кузьмич|Блихор||M
+351|Марк Кузьмич|Блихор||M
+352|Анастасия Кузьминична|Блихор||F|1923|Озеро|2015|Крым
+353||||F
+354||||F
+355|Кузьма|||M||Озеро
+356|Марфа Минина|Шалабай||F|1869|Киевская губерния|Y
+357|Василий Дионисович|Шалабай||M|1831|Киевская губерния|18 MAR 1871
+358|Мин.|||M||Киевская губерния|Y
+359|Василий Иванович|Шалабай||M|1909|Решёты|Y
+360|Ульяна Федоровна|Шалабай||F|1908||Y
+361|Валентина Васильевна|Шалабай||F|1934|Решёты|Y
+362|Леонид Васильевич|Шалабай||M|1936|Решёты|Y
+363|Павел Васильевич|Шалабай||M|1939|Решёты|Y
+364|Наум Иванович|Шалабай||M|01 DEC 1896|Решёты|1937|Решёты
+365|Ольга Никитовна|Шалабай|Чупак|F|20 OCT 1900|Решёты|Y
+366|Никита|Чупак||M|||Y
+367|Анна Филипповна|Чупак||F|1878||Y|Решёты
+368|Екатерина Наумовна|Бирюкова|Шалабай|F|27 NOV 1919|Решёты|Y|Решёты
+369|Давыд Александрович|Гюнтер||M|20 MAY 1915||Y
+370|Надежда Давыдовна|Бирюкова||F|24 MAR 1951|Решёты
+371|Григорий|Бирюков||M
+372|Лидия Леонидовна|Бирюкова||F|09 JAN 1944|Решёты|Y
+373|Леонид Григорьевич|Бирюков||M|20 FEB 1946|Решёты
+374|Александр Леонидович|Бирюков||M|1972
+375|Ефимия (Евфимия) Ивановна|Шалабай||F|11 SEP 1899|Балыко-Щучинка|Y
+376|Мария Наумовна|Шалабай||F|04 FEB 1923|Решёты|Y
+377|Сергей Наумович|Шалабай||M|1925|Решёты|Y
+378|Анна Наумовна|Уварова|Шалабай|F|12 JUN 1932|Решёты|22 DEC 2023|Сузун
+379|Павел Наумович|Шалабай||M|21 DEC 1927|Решёты|Y
+380|Николай Гр.|||M|1923
+381|Софья Ивановна|Шалабай||F|11 SEP 1899||Y
+382|Мария Ивановна|Шалабай||F|1903||Y
+383|Федор Иванович|Макаренко|Шалабай|M|10 SEP 1894|Балыко-Щучинка|Y
+384|Инна Федоровна|Макаренко-Шалабай||F|1915||Y
+385|Домна Ивановна|Шалабай||F|1905||Y
+386|Ольга Александровна|Уварова||F|||Y
+387|Владимир Александрович|Уваров||M|21 FEB 1959|Сузун|26 FEB 2014
+388||Шемякина||F|1883||Y
+389|Александр Петрович|Уваров||M|18 JAN 1927|Пахотный Угол|30 JUN 2006|Сузун
+390|Татьяна Петровна|Бузмакова|Мягкова|F||Воронежская область|Y
+391|Иван Михайлович|Бузмаков||M||Алтайский край
+392|Владимир|Сердюков||M|1950|Талдыкурган|Y
+393|Надежда Яковлевна|Шведенко||F
+394|Маруся Яковлевна|Дворникова|Шведенко|F
+395|Иван|||M|1959
+396|Мария|Шведенко||F
+397|Дионисий Тимофеевич|Шалабай||M|1793||1871
+398|Евгения Андреевна|Шалабай||F|1797||Y
+399|Матрона Лукьяновна|Шалабай||F|1836||02 OCT 1857
+400|Фома Васильевич|Шалабай||M|02 OCT 1857||Y
+401|Александр Дионисьевич|Шалабай||M|1844||05 APR 1855
+402|Агафия Демидовна|Шалабай||F|1772||Y
+403|Леонтий Тимофеевич|Шалабай||M|1796||Y
+404|Фадей Иванович|Шалабай||M|21 AUG 1894||Y
+405|Марфа Васильевна|Шалабай||F|04 JUL 1857||Y
+406|Фекла Васильевна|Шалабай||F|23 SEP 1866||Y
+407|Михаил Дионисович|Шалабай||M|1828||Y
+408|Анастасия Дионисовна|Шалабай||F|1823||Y
+409|Тимофей Максимович|Шалабай||M|1769||1831
+410||||F
+411|Максим|Шалабай||M
+412|Наум Тимофеевич|Шалабай||M|1802||Y
+413|Афанасий Тимофеевич|Шалабай||M|1806||Y
+414|Петр Тимофеевич|Шалабай||M|1813||Y
+415|Наталья Алексеевна|Шалабай||F|1804||Y
+416|Емельян Наумович|Шалабай||M|1822||Y
+417|Мирон Наумович|Шалабай||M|1824||Y
+418|Павел Наумович|Шалабай||M|||Y
+419|Агрипина Дмитриевна|Шалабай||F|1798||Y
+420|Григорий Леонтьевич|Шалабай||M
+421|Василий Леонтьевич|Шалабай||M|1823||Y
+422|Евгения Родионовна|Шалабай|Прядченкова|F|1827||Y
+423|Прокопий Миронович|Шалабай||M|07 JUL 1853||Y
+424|Марина Ивановна|Шалабай||F|||Y
+425|Каллинник Прокопьевич|Шалабай||M|31 JUL 1875||Y
+426|Денис Прокопьевич|Шалабай||M|1883
+427|Оксинья (Оксана)|Шалабай||F|1884
+428|Нестер Денисович|Шалабай||M|1910
+429|Марфа Денисовна|Шалабай||F|18 APR 1921
+430|Аким Денисович|Шалабай||M|1906
+431|Михаил Денисович|Шалабай||M|1916||Y
+432|Петр Прокопьевич|Шалабай||M
+433|Гавриил Прокопьевич|Шалабай||M
+434|Петр Наумович|Шалабай||M|04 OCT 1838||1916
+435|Елисавета Маркиянова|Шалабай||F
+436|Петр Михайлович|Шалабай||M|21 SEP 1868
+437|Елисавета Григорьевна|Шалабай||F|1841||Y
+438|Екатерина Петровна|Шалабай||F|27 NOV 1862
+439|Агафья Ивановна|Шалабай|Погребнячка|F|1803
+440|Мелания Тимофеевна|Шалабай||F|1807
+441|Агафья Семеновна|Шалабай||F|1803
+442|Мария Мироновна|Шалабай||F|04 JUL 1852||Y
+443|Никита Миронович|Шалабай||M|03 APR 1862||Y
+444|Прокофий Миронович|Шалабай||M|1853||Y
+445|Макарий Миронович|Шалабай||M|18 JAN 1849||Y
+446|Емилиан Михайлович|Шалабай||M|08 AUG 1852
+447|Евфимия Емилиановна|Шалабай||F|11 JUL 1869||Y
+448|Васса Федоровна|Шалабай|Воробченко|F|1832||Y
+449|Григорий Емельянович|Шалабай||M|1861||01 JUL 1864
+450|Симеон Емельянович|Шалабай||M|22 JUL 1862||Y
+451|Потап Миронович|Шалабай||M|1850
+452|Пелагея Емельяновна|Шалабай||F|08 OCT 1866||Y
+453|Тимофей Михайлович|Шалабай||M|22 FEB 1864||Y
+454|Евгения Петровна|Шалабай||F|25 DEC 1864||Y
+455|Екатерина Владимировна|Спиридонова|Уварова|F|02 DEC 1985|Сузун
+456|Егор Александрович|Спиридонов||M|12 OCT 1982|Новосибирская область
+457|Николай Егорович|Спиридонов||M|27 DEC 2013|Новосибирская область
+458|Дарья Егоровна|Спиридонова||F|28 MAY 2019
+459|Николай Федорович|Макаренко-Шалабай||M|1926
+460|Татьяна Федоровна|Макаренко-Шалабай||F|1934
+461|Агафия Ивановна|Шалабай||F|19 FEB 1890||Y
+462|Филипп Емельянович|Шалабай||M|10 OCT 1854||Y
+463|Анна Емельяновна|Шалабай||F|09 SEP 1857
+464|Стефан Емельянович|Шалабай||M|27 DEC 1892||Y
+465|Емельян Леонтьевич|Шалабай||M|1815||Y
+466|Иоанн Емельянович|Шалабай||M|09 MAY 1860||Y
+467|Мария Прокофьевна|Шалабай||F|1814||Y
+468|Матрона (Мокрина) Емельяновна|Шалабай||F|1855||Y
+469|Митрофан Емельянович|Шалабай||M|1849||Y
+470|Наталия Емельяновна|Шалабай||F|24 AUG 1857||Y
+471|Агафья Давыдовна|Шалабай||F|||Y
+472|Василий Иоаннович|Шалабай||M|28 FEB 1899||Y
+473||Шалабай||F|||Y
+474|Иванович|Шалабай||M|1890||1890
+475|Мария Никитовна|Шалабай||F|||Y
+476|Екатерина Ивановна|Шалабай||F|1891||Y
+477|Стефан Иванович|Шалабай||M|1892
+478|Максим Иванович|Шалабай||M|14 MAR 1894||Y
+479|Матрона Ивановна|Шалабай||F|1895||Y
+480|Евдокия Михайловна|Шалабай||F|03 AUG 1855||Y
+481|Елена Михайловна|Шалабай / Шалабаенко||F|11 JUL 1850||Y
+482|Демьян (Даниил) Михайлович|Шалабай||M|03 NOV 1857||Y
+483|Евфимия Михайловна|Шалабай||F|16 SEP 1861||Y
+484|Матрона Михайловна|Шалабай||F|09 NOV 1853||Y
+485||Шалабай||F|1812
+486|Лупан Леонтьевич|Шалабай||M|1832||Y
+487||||F
+488|Матфей|Шалабай||M|||Y
+489|Микола Матфеевич|Шалабай||M|1757||Y
+490|Пелагея Ивановна|Шалабай||F|1767||Y
+491|Петро Миколович|Шалабай||M|1791||Y
+492|Пелагея Миколовна|Шалабай||F
+493|Кондрат Миколович|Шалабай||M|1795||Y
+494|Лука Миколович|Шалабай||M|1802||Y
+495|Мария Миколовна|Шалабай||F|1795||Y
+496|Иван Матфеевич|Шалабай||M|1767||Y
+497|Евдокия Антоновна|Шалабай||F|1777||Y
+498|Кондрат Иванович|Шалабай||M|11 MAR 1795
+499|Мария Ивановна|Шалабай||F|1801||Y
+500|Анна Ивановна|Шалабай||F|1803||Y
+501|Евдокия Семеновна|Шалабай||F|1724||Y
+`];
+/* Семьи: муж,жена:дети */
+const F=[`
+6,1:0,2;5,2:3,4;6,41:42;9,7:1,8;10,11:7,13,16,18,20;187,12:11,350,351,352;13,179:14,15;16,17:147,148;174,18:19;19,175:176,177,178;
+181,20:21;21,22:23,146;23,:145;24,:10,93,95,96,97,348,349;25,27:9,35;26,183:25,184,185;28,101:27,34,102;43,29:6;220,29:30;30,33:31;
+154,31:32;109,34:110;35,103:36,37,38;36,104:105,106;173,37:143;180,38:137;,39:40;44,224:43,316,317;55,45:29,46,50;46,153:47,156;
+47,49:48;155,48:;54,50:;395,50:51;52,51:53;70,56:55,57,61,66;57,:58,59,60;,61:62,63,64,65;66,:67;,67:68,69;71,388:56;
+72,396:45,73,77,79,80,81,82,84,85,92,393;,73:74,75,76;77,:78;79,:253,254,394;80,:88,326;,82:83;86,85:87,392;,87:221,222;
+89,88:90,310,311;90,91:312,315;93,:94;274,94:98,99,100,276,277;96,:126;97,:131,132;,98:278;102,111:112,113;,105:108;140,106:141;
+142,106:107;114,112:115,116,125;117,113:118,167;158,115:159,160,161;123,116:162,163;164,116:165,166;118,119:120,124;,119:121,122;
+121,:133;122,:134,135;125,:157;127,:128,129,130;225,136:5,255;137,138:139;137,151:152;144,143:;
+168,150:28,188,201,212,215,216,217,218,219,275;,167:169,170,171,172;177,263:;178,:264;259,182:136,258;184,227:;228,185:229,230;
+186,:12;188,189:190,191,270,298;190,192:193,194,195,196,197,304;191,198:199,200;265,193:;194,:305;,196:262;200,300:301,303;
+201,202:203,208,211;203,204:205,206,207;208,:209,210;212,:213,214;291,215:286,287,288,289,290;273,216:;,219:338,340,341;
+223,:44;226,321:224;230,231:;232,346:101,233,239,243,245,248;233,347:234,235;236,235:237,238;238,:266;240,239:241,242,249;
+,243:244;267,244:268,269;,245:246,247;249,306:250;250,308:307,309;251,:168;252,:150;255,256:257;258,260:;261,:182;
+271,356:70,359,364,375,381,382,383,385,404,461;357,272:271,405,406;276,:279;,280:259,281;,281:282;282,283:284,285;,289:292,293;
+292,294:296,297;292,295:;298,:299;,301:302;312,313:314;316,318:319;322,317:323,324;,319:320;324,325:337;326,329:327,328;
+327,333:331;327,334:330,332;335,330:336;332,:343,344,345;,338:339;355,352:353,354;357,399:400;358,:356;359,360:361,362,363;
+364,365:368,376,377,378,379;366,367:365;369,368:370;371,368:372,373;373,:374;,375:380;389,378:386,387;383,384:459,460;387,:455;
+391,390:153;397,398:357,401,407,408;409,402:397,403,412,413,414,440;403,419:420,421,465,486;407,435:436,446,453,480,481,482,483,484;
+411,410:409;412,415:416,417,418,434;412,439:;412,441:;413,485:;416,448:447,449,450,452,462,463,464;417,422:423,442,443,444,445,451;
+423,424:425,426,432,433;426,427:428,429,430,431;434,437:438,454;456,455:457,458;465,467:466,468,469,470;466,471:472;466,473:474;
+466,475:476,477,478,479;,487:411,488;488,501:489,496;489,490:491,492,493,494,495;496,497:498,499,500
+`];
+</script>
+<script>
+(async function(){
+let EDIT_MODE=false;
+const MON={JAN:'01',FEB:'02',MAR:'03',APR:'04',MAY:'05',JUN:'06',JUL:'07',AUG:'08',SEP:'09',OCT:'10',NOV:'11',DEC:'12'};
+const fd=s=>{if(!s||s==='Y')return'';const p=s.split(' ');if(p.length===3)return p[0]+'.'+MON[p[1]]+'.'+p[2];if(p.length===2)return MON[p[0]]?MON[p[0]]+'.'+p[1]:p[0]+'.'+MON[p[1]];return s};
+const yr=s=>{const m=/(\d{4})/.exec(s||'');return m?+m[1]:null};
+const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pl=(n,f)=>{const a=n%10,b=n%100;return n+' '+(a===1&&b!==11?f[0]:a>=2&&a<=4&&(b<10||b>=20)?f[1]:f[2])};
+async function loadSupabasePeople(){
+  if(!window.SB) return;
+
+  const {data,error}=await window.SB
+    .from('people')
+    .select('*')
+    .order('id');
+
+  if(error){
+    console.warn('Supabase load error:', error);
+    return;
+  }
+
+  if(!data || !data.length) return;
+
+  P.length=0;
+  F.length=0;
+
+  P.push(data.map(p=>[
+    p.id,
+    p.g||'',
+    p.s||'',
+    p.mn||'',
+    p.sex||'',
+    p.b||'',
+    p.bp||'',
+    p.d||'',
+    p.dp||''
+  ].join('|')).join('\n'));
+
+  const fam = new Map();
+
+  data.forEach(p=>{
+    if(p.fa || p.mo){
+      const key=`${p.fa||''},${p.mo||''}`;
+      if(!fam.has(key)) fam.set(key,[]);
+      fam.get(key).push(p.id);
+    }
+  });
+
+  const pairs = new Set();
+
+  data.forEach(p=>{
+    (p.sp||[]).forEach(x=>{
+      const a=Math.min(p.id,x);
+      const b=Math.max(p.id,x);
+      pairs.add(`${a},${b}`);
+    });
+  });
+
+  const lines=[];
+
+  fam.forEach((kids,parents)=>{
+    lines.push(`${parents}:${kids.join(',')}`);
+  });
+
+  pairs.forEach(pair=>{
+    if(!lines.some(x=>x.startsWith(pair+':') || x.startsWith(pair.split(',').reverse().join(',')+':'))){
+      lines.push(`${pair}:`);
+    }
+  });
+
+  F.push(lines.join(';'));
+}
+
+await loadSupabasePeople();
+
+const PE={};
+P.join('\n').split('\n').forEach(l=>{l=l.trim();if(!l)return;const a=l.split('|');const id=+a[0];
+  PE[id]={id,g:a[1]||'',s:a[2]||'',mn:a[3]||'',sex:a[4],b:a[5]||'',bp:a[6]||'',d:a[7]||'',dp:a[8]||'',fa:null,mo:null,kids:[],sp:[]};});
+const addSp=(a,b)=>{if(PE[a]&&PE[b]){if(!PE[a].sp.includes(b))PE[a].sp.push(b);if(!PE[b].sp.includes(a))PE[b].sp.push(a)}};
+F.join(';').split(';').forEach(f=>{f=f.trim();if(!f)return;const[pp,cc]=f.split(':');const[h,w]=pp.split(',').map(x=>x?+x:null);
+  if(h&&w)addSp(h,w);(cc?cc.split(',').map(Number):[]).forEach(k=>{const c=PE[k];if(!c)return;if(h&&PE[h])c.fa=h;if(w&&PE[w])c.mo=w;
+  [h,w].forEach(p=>{if(p&&PE[p]&&!PE[p].kids.includes(k))PE[p].kids.push(k)})})});
+const byY=(a,b)=>(yr(PE[a].b)||9999)-(yr(PE[b].b)||9999);
+Object.values(PE).forEach(p=>p.kids.sort(byY));
+
+const ANC=new Map();
+(function up(id,g){const p=PE[id];if(!p||(ANC.has(id)&&ANC.get(id)<=g))return;ANC.set(id,g);up(p.fa,g+1);up(p.mo,g+1)})(0,0);
+if(PE[2])ANC.set(2,0);
+const isLine=id=>ANC.has(id);
+
+const BR=[
+ {k:'shalabay',n:'Шалабай',s:'Киевская губ. → Кочки → Талдыкурган',r:[488,411]},
+ {k:'shvedenko',n:'Шведенко',s:'Талдыкурган → Ачинск',r:[72]},
+ {k:'kondratenko',n:'Кондратенко',s:'Гавриловка, Полтавщина → Талдыкурган',r:[251]},
+ {k:'slipchenko',n:'Слипченко',s:'Талдыкурган',r:[232]},
+ {k:'fomin',n:'Фомины',s:'Крупское → Талдыкурган',r:[26]},
+ {k:'kulay',n:'Кулай',s:'Ровенская обл., село Озеро',r:[24,127]},
+ {k:'shugurov',n:'Шугуровы',s:'Талдыкурган → Кузбасс',r:[223]},
+ {k:'matveev',n:'Матвеевы',s:'Новосибирск → Прокопьевск → Новокузнецк',r:[225]},
+ {k:'duplinsky',n:'Дуплинские',s:'Прокопьевск',r:[280]}
+];
+BR.forEach(b=>{b.m=new Set();b.dp=new Map();b.gen=0;b.y=9999;
+  const go=(id,d)=>{const p=PE[id];if(!p||b.m.has(id))return;b.m.add(id);b.dp.set(id,d);b.gen=Math.max(b.gen,d+1);
+    [p.b,p.d].forEach(x=>{const y=yr(x);if(y&&y<b.y)b.y=y});p.sp.forEach(s=>{const y=yr(PE[s].b);if(y&&y<b.y)b.y=y});p.kids.forEach(k=>go(k,d+1))};
+  b.r.forEach(r=>go(r,0))});
+const memo={};const cnt=id=>memo[id]!=null?memo[id]:(memo[id]=PE[id].kids.reduce((n,k)=>n+1+cnt(k),0));
+
+const nav=document.getElementById('nav'),tree=document.getElementById('tree'),vp=document.getElementById('vp'),panel=document.getElementById('panel');
+const st={b:BR[0],open:new Set(),sel:null,z:1};
+const NP=Object.keys(PE).length,NF=F.join(';').split(';').filter(x=>x.trim()).length,wd=(n,f)=>pl(n,f).replace(/^\d+ /,'');
+const FP=['человек','человека','человек'],FF=['семья','семьи','семей'];
+document.getElementById('total').textContent=pl(NP,FP)+' · '+pl(NF,FF)+' · '+pl(BR.length,['ветка','ветки','веток']);
+document.getElementById('nums').innerHTML=`<div><b>${NP}</b><span>${wd(NP,FP)} в древе</span></div><div><b>${NF}</b><span>${wd(NF,FF)}</span></div><div><b>${BR.length}</b><span>${wd(BR.length,['семейная ветка','семейные ветки','семейных веток'])}</span></div>`;
+nav.innerHTML=BR.map((b,i)=>`<li><button type="button" data-b="${i}"><b>${b.n}</b><small>${pl(b.m.size,['человек','человека','человек'])}</small><small>${b.s}</small></button></li>`).join('');
+
+const gname=p=>p.g||'Имя не указано';
+const full=p=>(p.g?p.g+' ':'')+(p.s||'')||'Имя не указано';
+const years=p=>{const a=yr(p.b),z=yr(p.d);return p.d?`${a||'…'} – ${z||'†'}`:(a?'р. '+a:'')};
+const card=(p,sp)=>`<button type="button" class="card ${p.sex==='F'?'f':'m'}${sp?' sp':''}${isLine(p.id)?' line':''}${st.sel===p.id?' sel':''}" data-id="${p.id}">
+  <span class="nm">${esc(gname(p))}</span>
+  <span class="sn">${esc(p.s)}</span>
+  <span class="yr">${years(p)}</span>
+  ${EDIT_MODE?`<span class="edit-mini" data-edit="${p.id}">Редактировать</span>`:''}
+</button>`;
+p.id?' sel':''}" data-id="${p.id}"><span class="nm">${esc(gname(p))}</span><span class="sn">${esc(p.s)}</span><span class="yr">${years(p)}</span></button>`;
+function li(id,seen){if(seen.has(id)||!PE[id])return'';seen.add(id);const p=PE[id],ks=p.kids,op=st.open.has(id);
+  return `<li><div class="node">${card(p)}${p.sp.map(s=>card(PE[s],1)).join('')}${ks.length?`<button type="button" class="tog" data-t="${id}" aria-expanded="${op}" aria-label="${op?'Свернуть потомков':'Показать потомков'}">${op?'−':'+'+cnt(id)}</button>`:''}</div>${ks.length&&op?'<ul>'+ks.map(k=>li(k,seen)).join('')+'</ul>':''}</li>`}
+function render(){tree.innerHTML='<ul>'+st.b.r.map(r=>li(r,new Set())).join('')+'</ul>';tree.style.zoom=st.z}
+
+function preset(mode){const b=st.b;st.open=new Set();
+  b.m.forEach(id=>{const d=b.dp.get(id);
+    if(mode==='all'||(mode==='def'&&(b.m.size<=90||d<2||isLine(id)))||(mode==='line'&&(d<1||isLine(id)))||(mode==='min'&&d<1))st.open.add(id)})}
+function center(){vp.scrollLeft=(vp.scrollWidth-vp.clientWidth)/2;vp.scrollTop=0}
+function setBranch(b,keep){st.b=b;preset('def');
+  nav.querySelectorAll('button').forEach((x,i)=>x.setAttribute('aria-current',BR[i]===b));
+  document.getElementById('title').innerHTML=`Ветка <em>${b.n}</em>`;
+  document.getElementById('stats').textContent=`${pl(b.m.size,['человек','человека','человек'])} по крови · ${pl(b.gen,['поколение','поколения','поколений'])}${b.y<9999?' · с '+b.y+' года':''} · ${b.s}`;
+  history.replaceState(null,'','#'+b.k);render();if(!keep){center();show(b.r[0]);
+  const el=tree.querySelector(`.card[data-id="${b.r[0]}"]`);if(el){const r=el.getBoundingClientRect(),v=vp.getBoundingClientRect();vp.scrollLeft+=r.left-v.left-v.width/2+r.width/2;vp.scrollTop+=r.top-v.top-30}}}
+
+function rel(p){const g=ANC.get(p.id);if(g==null)return'';
+  if(g===0)return`<b>${p.id===0?'Алевтина':'Надежда'}</b> — одна из сестёр, к которым сходятся все ветки древа.`;
+  const f=p.sex==='F';let t;
+  if(g===1)t=f?'мама':'папа';else if(g===2)t=f?'бабушка':'дедушка';
+  else if(g<=6)t='пра'.repeat(g-2)+(f?'бабушка':'дедушка');else t=(f?'прародительница':'прародитель')+` в ${g}-м поколении`;
+  return`Прямая линия: <b>${t}</b> Алевтины и Надежды · ${pl(g,['поколение','поколения','поколений'])} назад.`}
+const lk=id=>{const p=PE[id];return p?`<button type="button" class="lnk${isLine(id)?' line':''}" data-go="${id}">${esc(full(p))}${years(p)?' · '+years(p):''}</button>`:''};
+const grp=(t,ids)=>ids.length?`<div class="fact"><dt>${t}</dt><dd><div class="lnks">${ids.map(lk).join('')}</div></dd></div>`:'';
+function show(id){const p=PE[id];if(!p)return;st.sel=id;
+  tree.querySelectorAll('.card.sel').forEach(c=>c.classList.remove('sel'));tree.querySelectorAll(`.card[data-id="${id}"]`).forEach(c=>c.classList.add('sel'));
+  const br=BR.filter(b=>b.m.has(id));
+  const bd=fd(p.b),dd=fd(p.d);
+  panel.innerHTML=`<div class="eyebrow">${br.length?'Ветка '+br.map(b=>b.n).join(', '):'Родня по браку'}</div>
+   <h2>${esc(full(p))}</h2>${EDIT_MODE?`<button class="pill" type="button" data-edit="${p.id}">Редактировать</button>`:''}
+${p.mn?`<div class="maiden">${p.sex==='F'?'урождённая':'при рождении'} ${esc(p.mn)}</div>`:''}
+   ${rel(p)?`<div class="rel">${rel(p)}</div>`:''}
+   <dl class="facts">
+    <div class="fact"><dt>Рождение</dt><dd>${bd||'дата не указана'}${p.bp?`<span>${esc(p.bp)}</span>`:''}</dd></div>
+    ${p.d?`<div class="fact"><dt>Смерть</dt><dd>${dd||'дата не указана'}${p.dp?`<span>${esc(p.dp)}</span>`:''}</dd></div>`:''}
+    ${grp('Родители',[p.fa,p.mo].filter(Boolean))}${grp(p.sp.length>1?'Супруги':'Супруг(а)',p.sp)}${grp('Дети',p.kids)}
+    ${br.length>1?`<div class="fact"><dt>Есть в ветках</dt><dd><div class="lnks">${br.map(b=>`<button type="button" class="lnk" data-br="${BR.indexOf(b)}">${b.n}</button>`).join('')}</div></dd></div>`:''}
+   </dl>`}
+function focusCard(id){const el=tree.querySelector(`.card[data-id="${id}"]`);if(!el)return;
+  const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;el.scrollIntoView({block:'center',inline:'center',behavior:rm?'auto':'smooth'});
+  el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}
+function go(id){const p=PE[id];if(!p)return;let t=id;
+  let b=st.b.m.has(id)?st.b:BR.find(x=>x.m.has(id));
+  if(!b){const s=p.sp.find(s=>st.b.m.has(s))??p.sp.find(s=>BR.some(x=>x.m.has(s)));if(s!=null){t=s;b=st.b.m.has(s)?st.b:BR.find(x=>x.m.has(s))}}
+  if(!b){show(id);panel.scrollIntoView({block:'nearest'});return}
+  if(b!==st.b)setBranch(b,true);
+  const up=x=>{const q=PE[x];[q.fa,q.mo].forEach(a=>{if(a&&b.m.has(a)){st.open.add(a);up(a)}})};up(t);
+  render();show(id);requestAnimationFrame(()=>focusCard(t))}
+async function savePersonToSupabase(p){
+  if(!window.SB) return alert('Supabase не подключён');
+
+  const row={
+    id:p.id,
+    g:p.g||'',
+    s:p.s||'',
+    mn:p.mn||'',
+    sex:p.sex||'',
+    b:p.b||'',
+    bp:p.bp||'',
+    d:p.d||'',
+    dp:p.dp||'',
+    fa:p.fa||null,
+    mo:p.mo||null,
+    sp:p.sp||[]
+  };
+
+  const {error}=await window.SB.from('people').upsert(row);
+
+  if(error){
+    alert('Ошибка сохранения: '+error.message);
+    return false;
+  }
+
+  return true;
+}
+
+async function editPerson(id){
+  const p=PE[id];
+  if(!p) return;
+
+  const g=prompt('Имя и отчество',p.g||'');
+  if(g===null) return;
+
+  const s=prompt('Фамилия',p.s||'');
+  if(s===null) return;
+
+  const mn=prompt('Девичья фамилия',p.mn||'');
+  if(mn===null) return;
+
+  const sex=prompt('Пол: M или F',p.sex||'');
+  if(sex===null) return;
+
+  const b=prompt('Дата рождения',p.b||'');
+  if(b===null) return;
+
+  const bp=prompt('Место рождения',p.bp||'');
+  if(bp===null) return;
+
+  const d=prompt('Дата смерти, если есть',p.d||'');
+  if(d===null) return;
+
+  const dp=prompt('Место смерти, если есть',p.dp||'');
+  if(dp===null) return;
+
+  Object.assign(p,{g,s,mn,sex,b,bp,d,dp});
+
+  const ok=await savePersonToSupabase(p);
+  if(ok) location.reload();
+}
+
+async function addRelative(){
+  const baseId=st.sel;
+  if(baseId==null) return alert('Сначала выбери человека в дереве');
+
+  const type=prompt('Кого добавить? father / mother / child / spouse');
+  if(!type) return;
+
+  const id=Number(prompt('ID нового человека'));
+  if(!id) return alert('Нужен числовой ID');
+
+  const g=prompt('Имя и отчество','')||'';
+  const s=prompt('Фамилия','')||'';
+  const sex=prompt('Пол: M или F','')||'';
+  const b=prompt('Дата рождения','')||'';
+
+  const np={
+    id,
+    g,
+    s,
+    mn:'',
+    sex,
+    b,
+    bp:'',
+    d:'',
+    dp:'',
+    fa:null,
+    mo:null,
+    kids:[],
+    sp:[]
+  };
+
+  const base=PE[baseId];
+
+  if(type==='father'){
+    base.fa=id;
+    np.kids=[baseId];
+    await savePersonToSupabase(np);
+    await savePersonToSupabase(base);
+  }else if(type==='mother'){
+    base.mo=id;
+    np.kids=[baseId];
+    await savePersonToSupabase(np);
+    await savePersonToSupabase(base);
+  }else if(type==='child'){
+    if(base.sex==='M') np.fa=baseId;
+    if(base.sex==='F') np.mo=baseId;
+    await savePersonToSupabase(np);
+  }else if(type==='spouse'){
+    np.sp=[baseId];
+    base.sp=[...(base.sp||[]),id].filter((x,i,a)=>a.indexOf(x)===i);
+    await savePersonToSupabase(np);
+    await savePersonToSupabase(base);
+  }else{
+    return alert('Неверный тип');
+  }
+
+  location.reload();
+}
+
+async function seedCurrentTreeToSupabase(){
+  if(!confirm('Загрузить текущее дерево из файла в Supabase?')) return;
+
+  for(const p of Object.values(PE)){
+    await savePersonToSupabase(p);
+  }
+
+  alert('Готово. Теперь данные лежат в Supabase.');
+}
+
+nav.addEventListener('click',e=>{const x=e.target.closest('[data-b]');if(x){setBranch(BR[+x.dataset.b]);document.getElementById('tree-sec').scrollIntoView()}});tree.addEventListener('click',e=>{
+  if(moved)return;
+
+  const ed=e.target.closest('[data-edit]');
+  if(ed){
+    e.stopPropagation();
+    editPerson(+ed.dataset.edit);
+    return;
+  }
+
+  const t=e.target.closest('.tog');
+
+  if(t){const id=+t.dataset.t,r1=t.getBoundingClientRect();st.open.has(id)?st.open.delete(id):st.open.add(id);render();
+    const t2=tree.querySelector(`[data-t="${id}"]`);if(t2){const r2=t2.getBoundingClientRect();vp.scrollLeft+=r2.left-r1.left;vp.scrollTop+=r2.top-r1.top}return}
+  const c=e.target.closest('.card');if(c)show(+c.dataset.id)});
+panel.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)go(+g.dataset.go);const b=e.target.closest('[data-br]');if(b){const id=st.sel;setBranch(BR[+b.dataset.br],true);go(id)}});
+document.getElementById('findA').addEventListener('click',()=>go(0));
+document.getElementById('bAll').addEventListener('click',()=>{preset('all');render();center()});
+document.getElementById('bMin').addEventListener('click',()=>{preset('min');render();center()});
+document.getElementById('bLine').addEventListener('click',()=>{preset('line');render();requestAnimationFrame(()=>focusCard([...st.b.m].filter(isLine).sort((a,b)=>ANC.get(a)-ANC.get(b))[0]))});
+const zoom=d=>{st.z=Math.min(1.4,Math.max(.4,+(st.z+d).toFixed(2)));tree.style.zoom=st.z};
+document.getElementById('zIn').addEventListener('click',()=>zoom(.15));
+document.getElementById('zOut').addEventListener('click',()=>zoom(-.15));
+
+let drag=null,moved=false;
+vp.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;drag={x:e.clientX,y:e.clientY,l:vp.scrollLeft,t:vp.scrollTop};moved=false});
+window.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>5){moved=true;vp.classList.add('drag')}vp.scrollLeft=drag.l-dx;vp.scrollTop=drag.t-dy});
+window.addEventListener('pointerup',()=>{drag=null;vp.classList.remove('drag');setTimeout(()=>moved=false,0)});
+
+const q=document.getElementById('q'),res=document.getElementById('res');
+const ALL=Object.values(PE).map(p=>({p,t:(full(p)+' '+p.mn).toLowerCase().replace(/ё/g,'е')}));
+q.addEventListener('input',()=>{const v=q.value.trim().toLowerCase().replace(/ё/g,'е');if(v.length<2){res.hidden=true;return}
+  const words=v.split(/\s+/);const hits=ALL.filter(x=>words.every(w=>x.t.includes(w))).slice(0,10);
+  res.innerHTML=hits.length?hits.map(x=>`<button type="button" data-go="${x.p.id}">${esc(full(x.p))} <small>${years(x.p)}</small></button>`).join(''):'<div class="none" style="padding:8px 10px">Никого не нашлось</div>';res.hidden=false});
+res.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){go(+g.dataset.go);res.hidden=true;q.value=''}});
+document.addEventListener('click',e=>{if(!e.target.closest('.search'))res.hidden=true});
+q.addEventListener('keydown',e=>{if(e.key==='Enter'){const f=res.querySelector('[data-go]');if(f)f.click()}if(e.key==='Escape')res.hidden=true});
+
+(function(){const s=document.getElementById('art');if(!s)return;let h='<circle cx="150" cy="150" r="140" fill="none" stroke="#efe9d8" stroke-width="1"/><path pathLength="1" d="M150 292V196" stroke-width="2.6"/>',dots='';
+  const yL=[152,118,90,68],sw=[2,1.5,1.1,.8];
+  const kid=(x,y,sp,l)=>{[-1,1].forEach(d=>{const x2=x+d*sp,y2=+(yL[l]+Math.pow(Math.abs(x2-150)/110,2)*40).toFixed(1);
+    h+=`<path pathLength="1" d="M${x} ${y}Q${x2} ${y} ${x2} ${y2}" stroke-width="${sw[l]}" style="animation-delay:${(.35+l*.3).toFixed(2)}s"/>`;
+    if(l<3)kid(x2,y2,sp/2,l+1);else dots+=`<circle class="dot" cx="${x2}" cy="${y2-5}" r="2.4"/>`})};
+  kid(150,196,58,0);s.innerHTML=h+dots})();
+const tabs=[...document.querySelectorAll('.tabs a')],secs=tabs.map(a=>document.querySelector(a.getAttribute('href')));
+const spy=()=>{let c=0;secs.forEach((s,i)=>{if(s&&s.getBoundingClientRect().top<=130)c=i});tabs.forEach((a,i)=>a.setAttribute('aria-current',i===c))};
+addEventListener('scroll',spy,{passive:true});
+const hb=BR.find(b=>'#'+b.k===location.hash);setBranch(hb||BR[0]);if(hb)document.getElementById('tree-sec').scrollIntoView();spy();
+const editSecret=document.getElementById('editSecret');
+const editPanel=document.getElementById('editPanel');
+const editLogin=document.getElementById('editLogin');
+const editLogout=document.getElementById('editLogout');
+const addRelativeBtn=document.getElementById('addRelative');
+
+editSecret.addEventListener('click',()=>{
+  editPanel.hidden=!editPanel.hidden;
+});
+
+editLogin.addEventListener('click',async()=>{
+  const email=document.getElementById('editEmail').value.trim();
+  const password=document.getElementById('editPassword').value;
+
+  const {error}=await window.SB.auth.signInWithPassword({email,password});
+
+  if(error){
+    alert('Ошибка входа: '+error.message);
+    return;
+  }
+
+  EDIT_MODE=true;
+  editPanel.hidden=true;
+  editLogin.hidden=true;
+  editLogout.hidden=false;
+  addRelativeBtn.hidden=false;
+
+  if(!confirm('Режим редактирования включён. Если Supabase пустой — импортировать текущее дерево?')){
+    render();
+    if(st.sel!=null) show(st.sel);
+    return;
+  }
+
+  await seedCurrentTreeToSupabase();
+  location.reload();
+});
+
+editLogout.addEventListener('click',async()=>{
+  await window.SB.auth.signOut();
+  location.reload();
+});
+
+addRelativeBtn.addEventListener('click',addRelative);
+
+window.SB.auth.getUser().then(({data})=>{
+  if(data.user){
+    EDIT_MODE=true;
+    editLogin.hidden=true;
+    editLogout.hidden=false;
+    addRelativeBtn.hidden=false;
+    render();
+    if(st.sel!=null) show(st.sel);
+  }
+});
+
+})();
+</script>
+</body>
+</html>
