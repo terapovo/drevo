@@ -1,61 +1,5 @@
 <!DOCTYPE html>
 <html lang="ru">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-window.SUPABASE_URL = 'ВСТАВЬ_СЮДА_URL_SUPABASE';
-window.SUPABASE_ANON_KEY = 'ВСТАВЬ_СЮДА_ANON_KEY_SUPABASE';
-window.SB = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
-</script>
-
-<style>
-  .edit-secret{
-    position:fixed;
-    right:10px;
-    bottom:10px;
-    z-index:9999;
-    opacity:.08;
-    background:#111;
-    color:#fff;
-    padding:10px 14px;
-    border-radius:12px;
-    font-size:13px;
-  }
-  .edit-secret:hover{opacity:1}
-  .edit-panel{
-    position:fixed;
-    right:14px;
-    bottom:60px;
-    z-index:9999;
-    background:#fff;
-    border:1px solid var(--line);
-    border-radius:14px;
-    padding:14px;
-    box-shadow:0 20px 50px rgba(0,0,0,.18);
-    display:grid;
-    gap:8px;
-    width:260px;
-  }
-  .edit-panel[hidden]{display:none}
-  .edit-panel input{
-    border:1px solid var(--line);
-    border-radius:8px;
-    padding:9px;
-    width:100%;
-  }
-  .edit-panel button,
-  .edit-mini{
-    border:1px solid var(--line);
-    border-radius:8px;
-    padding:8px 10px;
-    background:#fff;
-    font-weight:700;
-  }
-  .edit-mini{
-    margin-top:8px;
-    font-size:12px;
-  }
-</style>
-
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -221,15 +165,6 @@ window.SB = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_AN
 </style>
 </head>
 <body>
-<button class="edit-secret" id="editSecret" type="button">Режим редактирования</button>
-
-<div class="edit-panel" id="editPanel" hidden>
-  <input id="editEmail" type="email" placeholder="Логин / email Supabase">
-  <input id="editPassword" type="password" placeholder="Пароль">
-  <button id="editLogin" type="button">Войти</button>
-  <button id="editLogout" type="button" hidden>Выйти</button>
-</div>
-
 <header class="top" id="home">
   <div class="wrap top-in">
     <div class="brandbox">
@@ -280,7 +215,6 @@ window.SB = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_AN
       <button class="pill" type="button" id="bMin">Свернуть</button>
       <button class="pill" type="button" id="zOut" aria-label="Уменьшить">−</button>
       <button class="pill" type="button" id="zIn" aria-label="Увеличить">+</button>
-      <button class="pill" type="button" id="addRelative" hidden>Добавить родственника</button>
       <div class="legend"><span><i class="lnsw"></i>прямые предки сестёр</span><span><i style="background:var(--f)"></i>женщины</span><span><i style="background:var(--m)"></i>мужчины</span><span>пунктир — супруги</span></div>
     </div>
     <div class="stage"><div class="vp" id="vp">
@@ -825,79 +759,12 @@ const F=[`
 `];
 </script>
 <script>
-(async function(){
-let EDIT_MODE=false;
+(function(){
 const MON={JAN:'01',FEB:'02',MAR:'03',APR:'04',MAY:'05',JUN:'06',JUL:'07',AUG:'08',SEP:'09',OCT:'10',NOV:'11',DEC:'12'};
 const fd=s=>{if(!s||s==='Y')return'';const p=s.split(' ');if(p.length===3)return p[0]+'.'+MON[p[1]]+'.'+p[2];if(p.length===2)return MON[p[0]]?MON[p[0]]+'.'+p[1]:p[0]+'.'+MON[p[1]];return s};
 const yr=s=>{const m=/(\d{4})/.exec(s||'');return m?+m[1]:null};
 const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const pl=(n,f)=>{const a=n%10,b=n%100;return n+' '+(a===1&&b!==11?f[0]:a>=2&&a<=4&&(b<10||b>=20)?f[1]:f[2])};
-async function loadSupabasePeople(){
-  if(!window.SB) return;
-
-  const {data,error}=await window.SB
-    .from('people')
-    .select('*')
-    .order('id');
-
-  if(error){
-    console.warn('Supabase load error:', error);
-    return;
-  }
-
-  if(!data || !data.length) return;
-
-  P.length=0;
-  F.length=0;
-
-  P.push(data.map(p=>[
-    p.id,
-    p.g||'',
-    p.s||'',
-    p.mn||'',
-    p.sex||'',
-    p.b||'',
-    p.bp||'',
-    p.d||'',
-    p.dp||''
-  ].join('|')).join('\n'));
-
-  const fam = new Map();
-
-  data.forEach(p=>{
-    if(p.fa || p.mo){
-      const key=`${p.fa||''},${p.mo||''}`;
-      if(!fam.has(key)) fam.set(key,[]);
-      fam.get(key).push(p.id);
-    }
-  });
-
-  const pairs = new Set();
-
-  data.forEach(p=>{
-    (p.sp||[]).forEach(x=>{
-      const a=Math.min(p.id,x);
-      const b=Math.max(p.id,x);
-      pairs.add(`${a},${b}`);
-    });
-  });
-
-  const lines=[];
-
-  fam.forEach((kids,parents)=>{
-    lines.push(`${parents}:${kids.join(',')}`);
-  });
-
-  pairs.forEach(pair=>{
-    if(!lines.some(x=>x.startsWith(pair+':') || x.startsWith(pair.split(',').reverse().join(',')+':'))){
-      lines.push(`${pair}:`);
-    }
-  });
-
-  F.push(lines.join(';'));
-}
-
-await loadSupabasePeople();
 
 const PE={};
 P.join('\n').split('\n').forEach(l=>{l=l.trim();if(!l)return;const a=l.split('|');const id=+a[0];
@@ -942,13 +809,7 @@ nav.innerHTML=BR.map((b,i)=>`<li><button type="button" data-b="${i}"><b>${b.n}</
 const gname=p=>p.g||'Имя не указано';
 const full=p=>(p.g?p.g+' ':'')+(p.s||'')||'Имя не указано';
 const years=p=>{const a=yr(p.b),z=yr(p.d);return p.d?`${a||'…'} – ${z||'†'}`:(a?'р. '+a:'')};
-const card=(p,sp)=>`<button type="button" class="card ${p.sex==='F'?'f':'m'}${sp?' sp':''}${isLine(p.id)?' line':''}${st.sel===p.id?' sel':''}" data-id="${p.id}">
-  <span class="nm">${esc(gname(p))}</span>
-  <span class="sn">${esc(p.s)}</span>
-  <span class="yr">${years(p)}</span>
-  ${EDIT_MODE?`<span class="edit-mini" data-edit="${p.id}">Редактировать</span>`:''}
-</button>`;
-p.id?' sel':''}" data-id="${p.id}"><span class="nm">${esc(gname(p))}</span><span class="sn">${esc(p.s)}</span><span class="yr">${years(p)}</span></button>`;
+const card=(p,sp)=>`<button type="button" class="card ${p.sex==='F'?'f':'m'}${sp?' sp':''}${isLine(p.id)?' line':''}${st.sel===p.id?' sel':''}" data-id="${p.id}"><span class="nm">${esc(gname(p))}</span><span class="sn">${esc(p.s)}</span><span class="yr">${years(p)}</span></button>`;
 function li(id,seen){if(seen.has(id)||!PE[id])return'';seen.add(id);const p=PE[id],ks=p.kids,op=st.open.has(id);
   return `<li><div class="node">${card(p)}${p.sp.map(s=>card(PE[s],1)).join('')}${ks.length?`<button type="button" class="tog" data-t="${id}" aria-expanded="${op}" aria-label="${op?'Свернуть потомков':'Показать потомков'}">${op?'−':'+'+cnt(id)}</button>`:''}</div>${ks.length&&op?'<ul>'+ks.map(k=>li(k,seen)).join('')+'</ul>':''}</li>`}
 function render(){tree.innerHTML='<ul>'+st.b.r.map(r=>li(r,new Set())).join('')+'</ul>';tree.style.zoom=st.z}
@@ -977,8 +838,7 @@ function show(id){const p=PE[id];if(!p)return;st.sel=id;
   const br=BR.filter(b=>b.m.has(id));
   const bd=fd(p.b),dd=fd(p.d);
   panel.innerHTML=`<div class="eyebrow">${br.length?'Ветка '+br.map(b=>b.n).join(', '):'Родня по браку'}</div>
-   <h2>${esc(full(p))}</h2>${EDIT_MODE?`<button class="pill" type="button" data-edit="${p.id}">Редактировать</button>`:''}
-${p.mn?`<div class="maiden">${p.sex==='F'?'урождённая':'при рождении'} ${esc(p.mn)}</div>`:''}
+   <h2>${esc(full(p))}</h2>${p.mn?`<div class="maiden">${p.sex==='F'?'урождённая':'при рождении'} ${esc(p.mn)}</div>`:''}
    ${rel(p)?`<div class="rel">${rel(p)}</div>`:''}
    <dl class="facts">
     <div class="fact"><dt>Рождение</dt><dd>${bd||'дата не указана'}${p.bp?`<span>${esc(p.bp)}</span>`:''}</dd></div>
@@ -996,149 +856,9 @@ function go(id){const p=PE[id];if(!p)return;let t=id;
   if(b!==st.b)setBranch(b,true);
   const up=x=>{const q=PE[x];[q.fa,q.mo].forEach(a=>{if(a&&b.m.has(a)){st.open.add(a);up(a)}})};up(t);
   render();show(id);requestAnimationFrame(()=>focusCard(t))}
-async function savePersonToSupabase(p){
-  if(!window.SB) return alert('Supabase не подключён');
 
-  const row={
-    id:p.id,
-    g:p.g||'',
-    s:p.s||'',
-    mn:p.mn||'',
-    sex:p.sex||'',
-    b:p.b||'',
-    bp:p.bp||'',
-    d:p.d||'',
-    dp:p.dp||'',
-    fa:p.fa||null,
-    mo:p.mo||null,
-    sp:p.sp||[]
-  };
-
-  const {error}=await window.SB.from('people').upsert(row);
-
-  if(error){
-    alert('Ошибка сохранения: '+error.message);
-    return false;
-  }
-
-  return true;
-}
-
-async function editPerson(id){
-  const p=PE[id];
-  if(!p) return;
-
-  const g=prompt('Имя и отчество',p.g||'');
-  if(g===null) return;
-
-  const s=prompt('Фамилия',p.s||'');
-  if(s===null) return;
-
-  const mn=prompt('Девичья фамилия',p.mn||'');
-  if(mn===null) return;
-
-  const sex=prompt('Пол: M или F',p.sex||'');
-  if(sex===null) return;
-
-  const b=prompt('Дата рождения',p.b||'');
-  if(b===null) return;
-
-  const bp=prompt('Место рождения',p.bp||'');
-  if(bp===null) return;
-
-  const d=prompt('Дата смерти, если есть',p.d||'');
-  if(d===null) return;
-
-  const dp=prompt('Место смерти, если есть',p.dp||'');
-  if(dp===null) return;
-
-  Object.assign(p,{g,s,mn,sex,b,bp,d,dp});
-
-  const ok=await savePersonToSupabase(p);
-  if(ok) location.reload();
-}
-
-async function addRelative(){
-  const baseId=st.sel;
-  if(baseId==null) return alert('Сначала выбери человека в дереве');
-
-  const type=prompt('Кого добавить? father / mother / child / spouse');
-  if(!type) return;
-
-  const id=Number(prompt('ID нового человека'));
-  if(!id) return alert('Нужен числовой ID');
-
-  const g=prompt('Имя и отчество','')||'';
-  const s=prompt('Фамилия','')||'';
-  const sex=prompt('Пол: M или F','')||'';
-  const b=prompt('Дата рождения','')||'';
-
-  const np={
-    id,
-    g,
-    s,
-    mn:'',
-    sex,
-    b,
-    bp:'',
-    d:'',
-    dp:'',
-    fa:null,
-    mo:null,
-    kids:[],
-    sp:[]
-  };
-
-  const base=PE[baseId];
-
-  if(type==='father'){
-    base.fa=id;
-    np.kids=[baseId];
-    await savePersonToSupabase(np);
-    await savePersonToSupabase(base);
-  }else if(type==='mother'){
-    base.mo=id;
-    np.kids=[baseId];
-    await savePersonToSupabase(np);
-    await savePersonToSupabase(base);
-  }else if(type==='child'){
-    if(base.sex==='M') np.fa=baseId;
-    if(base.sex==='F') np.mo=baseId;
-    await savePersonToSupabase(np);
-  }else if(type==='spouse'){
-    np.sp=[baseId];
-    base.sp=[...(base.sp||[]),id].filter((x,i,a)=>a.indexOf(x)===i);
-    await savePersonToSupabase(np);
-    await savePersonToSupabase(base);
-  }else{
-    return alert('Неверный тип');
-  }
-
-  location.reload();
-}
-
-async function seedCurrentTreeToSupabase(){
-  if(!confirm('Загрузить текущее дерево из файла в Supabase?')) return;
-
-  for(const p of Object.values(PE)){
-    await savePersonToSupabase(p);
-  }
-
-  alert('Готово. Теперь данные лежат в Supabase.');
-}
-
-nav.addEventListener('click',e=>{const x=e.target.closest('[data-b]');if(x){setBranch(BR[+x.dataset.b]);document.getElementById('tree-sec').scrollIntoView()}});tree.addEventListener('click',e=>{
-  if(moved)return;
-
-  const ed=e.target.closest('[data-edit]');
-  if(ed){
-    e.stopPropagation();
-    editPerson(+ed.dataset.edit);
-    return;
-  }
-
-  const t=e.target.closest('.tog');
-
+nav.addEventListener('click',e=>{const x=e.target.closest('[data-b]');if(x){setBranch(BR[+x.dataset.b]);document.getElementById('tree-sec').scrollIntoView()}});
+tree.addEventListener('click',e=>{if(moved)return;const t=e.target.closest('.tog');
   if(t){const id=+t.dataset.t,r1=t.getBoundingClientRect();st.open.has(id)?st.open.delete(id):st.open.add(id);render();
     const t2=tree.querySelector(`[data-t="${id}"]`);if(t2){const r2=t2.getBoundingClientRect();vp.scrollLeft+=r2.left-r1.left;vp.scrollTop+=r2.top-r1.top}return}
   const c=e.target.closest('.card');if(c)show(+c.dataset.id)});
@@ -1175,61 +895,6 @@ const tabs=[...document.querySelectorAll('.tabs a')],secs=tabs.map(a=>document.q
 const spy=()=>{let c=0;secs.forEach((s,i)=>{if(s&&s.getBoundingClientRect().top<=130)c=i});tabs.forEach((a,i)=>a.setAttribute('aria-current',i===c))};
 addEventListener('scroll',spy,{passive:true});
 const hb=BR.find(b=>'#'+b.k===location.hash);setBranch(hb||BR[0]);if(hb)document.getElementById('tree-sec').scrollIntoView();spy();
-const editSecret=document.getElementById('editSecret');
-const editPanel=document.getElementById('editPanel');
-const editLogin=document.getElementById('editLogin');
-const editLogout=document.getElementById('editLogout');
-const addRelativeBtn=document.getElementById('addRelative');
-
-editSecret.addEventListener('click',()=>{
-  editPanel.hidden=!editPanel.hidden;
-});
-
-editLogin.addEventListener('click',async()=>{
-  const email=document.getElementById('editEmail').value.trim();
-  const password=document.getElementById('editPassword').value;
-
-  const {error}=await window.SB.auth.signInWithPassword({email,password});
-
-  if(error){
-    alert('Ошибка входа: '+error.message);
-    return;
-  }
-
-  EDIT_MODE=true;
-  editPanel.hidden=true;
-  editLogin.hidden=true;
-  editLogout.hidden=false;
-  addRelativeBtn.hidden=false;
-
-  if(!confirm('Режим редактирования включён. Если Supabase пустой — импортировать текущее дерево?')){
-    render();
-    if(st.sel!=null) show(st.sel);
-    return;
-  }
-
-  await seedCurrentTreeToSupabase();
-  location.reload();
-});
-
-editLogout.addEventListener('click',async()=>{
-  await window.SB.auth.signOut();
-  location.reload();
-});
-
-addRelativeBtn.addEventListener('click',addRelative);
-
-window.SB.auth.getUser().then(({data})=>{
-  if(data.user){
-    EDIT_MODE=true;
-    editLogin.hidden=true;
-    editLogout.hidden=false;
-    addRelativeBtn.hidden=false;
-    render();
-    if(st.sel!=null) show(st.sel);
-  }
-});
-
 })();
 </script>
 </body>
